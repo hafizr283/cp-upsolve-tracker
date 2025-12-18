@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CP Upsolve Tracker</title>
+    <style>
+        :root {
+            --color-bg: #0f1419;
+            --color-surface: #1a1f26;
+            --color-text: #e8eaed;
+            --color-text-secondary: #9aa0a6;
+            --color-primary: #4a9eff;
+            --color-success: #81c995;
+            --color-warning: #fbb040;
+            --color-error: #f28482;
+            --radius: 8px;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: var(--color-bg);
+            color: var(--color-text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            font-size: 14px;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+        }
+
+        input, select {
+            padding: 10px 14px;
+            background: var(--color-surface);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--color-text);
+            border-radius: var(--radius);
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        button {
+            padding: 10px 24px;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            height: fit-content;
+            align-self: flex-end;
+        }
+
+        button:hover {
+            background: #2e86d6;
+        }
+
+        button:disabled {
+            background: var(--color-text-secondary);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .loading {
+            text-align: center;
+            color: var(--color-text-secondary);
+            padding: 20px;
+        }
+
+        .error {
+            background: rgba(242, 132, 130, 0.1);
+            border: 1px solid var(--color-error);
+            color: var(--color-error);
+            padding: 14px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+        }
+
+        .success-msg {
+            background: rgba(129, 201, 149, 0.1);
+            border: 1px solid var(--color-success);
+            color: var(--color-success);
+            padding: 14px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--color-surface);
+            padding: 16px;
+            border-radius: var(--radius);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .problems-section h2 {
+            margin: 30px 0 20px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .problem-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .problem-card {
+            background: var(--color-surface);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .problem-card:hover {
+            border-color: var(--color-primary);
+            background: rgba(74, 158, 255, 0.05);
+        }
+
+        .problem-info {
+            flex: 1;
+        }
+
+        .problem-title {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .problem-id {
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .problem-name {
+            color: var(--color-text);
+            font-weight: 500;
+        }
+
+        .problem-meta {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .custom-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--color-primary);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+        }
+
+        .custom-checkbox.checked {
+            background: var(--color-success);
+            border-color: var(--color-success);
+        }
+
+        .checkmark {
+            color: #0f1419;
+            font-weight: bold;
+            display: none;
+        }
+
+        .custom-checkbox.checked .checkmark {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--color-text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .input-section {
+                flex-direction: column;
+            }
+
+            .problem-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .checkbox-wrapper {
+                width: 100%;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 CP Upsolve Tracker</h1>
+            <p class="subtitle">Track problems from N days ago and mark them as resolved</p>
+        </header>
+
+        <div class="input-section">
+            <div class="input-group">
+                <label for="handle">Codeforces Handle</label>
+                <input type="text" id="handle" placeholder="tourist, antontrygalov, etc." />
+            </div>
+            <div class="input-group">
+                <label for="days">Problems from last (days)</label>
+                <select id="days">
+                    <option value="2">2 days</option>
+                    <option value="3">3 days</option>
+                    <option value="7">7 days</option>
+                    <option value="14">14 days</option>
+                    <option value="30">30 days</option>
+                </select>
+            </div>
+            <button onclick="fetchProblems()">Fetch Problems</button>
+        </div>
+
+        <div id="messageContainer"></div>
+        <div id="statsContainer"></div>
+        <div id="problemsContainer"></div>
+    </div>
+
+    <script>
+        const API_KEY = 'https://codeforces.com/api/user.status';
+        const STORAGE_KEY = 'cpTrackerResolved';
+
+        function getResolvedProblems() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            } catch {
+                return {};
+            }
+        }
+
+        function saveResolvedProblems(resolved) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(resolved));
+            } catch {
+                console.error('Failed to save to localStorage');
+            }
+        }
+
+        async function fetchProblems() {
+            const handle = document.getElementById('handle').value.trim();
+            const days = parseInt(document.getElementById('days').value);
+
+            if (!handle) {
+                showError('Please enter a Codeforces handle');
+                return;
+            }
+
+            showLoading('Fetching data from Codeforces...');
+
+            try {
+                const response = await fetch(`${API_KEY}?handle=${encodeURIComponent(handle)}`);
+                if (!response.ok) throw new Error('Failed to fetch data');
+
+                const data = await response.json();
+                if (!data.result) {
+                    showError('Invalid handle or no submissions found');
+                    return;
+                }
+
+                const cutoffTime = new Date();
+                cutoffTime.setDate(cutoffTime.getDate() - days);
+                cutoffTime.setHours(0, 0, 0, 0);
+
+                const submissionMap = new Map();
+
+                data.result.forEach(submission => {
+                    const submissionTime = new Date(submission.creationTimeSeconds * 1000);
+                    if (submissionTime >= cutoffTime) {
+                        const key = `${submission.problem.contestId}-${submission.problem.index}`;
+                        if (!submissionMap.has(key)) {
+                            submissionMap.set(key, {
+                                contestId: submission.problem.contestId,
+                                index: submission.problem.index,
+                                name: submission.problem.name,
+                                verdict: submission.verdict,
+                                timestamp: submissionTime
+                            });
+                        }
+                    }
+                });
+
+                if (submissionMap.size === 0) {
+                    showError(`No submissions found in the last ${days} days`);
+                    return;
+                }
+
+                const problems = Array.from(submissionMap.values());
+                displayProblems(problems, handle, days);
+                clearMessage();
+
+            } catch (error) {
+                showError(`Error: ${error.message}`);
+            }
+        }
+
+        function displayProblems(problems, handle, days) {
+            const resolved = getResolvedProblems();
+            const handleKey = handle.toLowerCase();
+            const handleResolved = resolved[handleKey] || {};
+
+            const totalProblems = problems.length;
+            const resolvedCount = problems.filter(p => {
+                const key = `${p.contestId}-${p.index}`;
+                return handleResolved[key];
+            }).length;
+
+            const statsHTML = `
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Problems</div>
+                        <div class="stat-value">${totalProblems}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Resolved</div>
+                        <div class="stat-value">${resolvedCount}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Remaining</div>
+                        <div class="stat-value">${totalProblems - resolvedCount}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Progress</div>
+                        <div class="stat-value">${totalProblems > 0 ? Math.round((resolvedCount / totalProblems) * 100) : 0}%</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('statsContainer').innerHTML = statsHTML;
+
+            const unresolvedProblems = [];
+            const resolvedProblems = [];
+
+            problems.forEach(problem => {
+                const key = `${problem.contestId}-${problem.index}`;
+                if (handleResolved[key]) {
+                    resolvedProblems.push({ ...problem, key });
+                } else {
+                    unresolvedProblems.push({ ...problem, key });
+                }
+            });
+
+            let html = '<div class="problems-section">';
+
+            if (unresolvedProblems.length > 0) {
+                html += `<h2>📌 Need to Resolve (${unresolvedProblems.length})</h2>`;
+                html += '<div class="problem-grid">';
+                unresolvedProblems.forEach(problem => {
+                    html += createProblemCard(problem, handleKey, false);
+                });
+                html += '</div>';
+            }
+
+            if (resolvedProblems.length > 0) {
+                html += `<h2>✅ Resolved (${resolvedProblems.length})</h2>`;
+                html += '<div class="problem-grid">';
+                resolvedProblems.forEach(problem => {
+                    html += createProblemCard(problem, handleKey, true);
+                });
+                html += '</div>';
+            }
+
+            if (problems.length === 0) {
+                html += `<div class="empty-state"><div class="empty-state-icon">📭</div><p>No problems found</p></div>`;
+            }
+
+            html += '</div>';
+            document.getElementById('problemsContainer').innerHTML = html;
+        }
+
+        function createProblemCard(problem, handleKey, isResolved) {
+            const contestLink = `https://codeforces.com/contest/${problem.contestId}/problem/${problem.index}`;
+            const formattedDate = problem.timestamp.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+
+            return `
+                <div class="problem-card">
+                    <div class="problem-info">
+                        <div class="problem-title">
+                            <a href="${contestLink}" target="_blank" style="color: var(--color-primary); text-decoration: none; font-weight: 600;">
+                                ${problem.contestId}${problem.index}
+                            </a>
+                            <span class="problem-name">${escapeHtml(problem.name)}</span>
+                        </div>
+                        <div class="problem-meta">Submitted on ${formattedDate}</div>
+                    </div>
+                    <div class="checkbox-wrapper">
+                        <div class="custom-checkbox ${isResolved ? 'checked' : ''}" onclick="toggleResolved('${problem.key}', '${handleKey}')">
+                            <span class="checkmark">✓</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleResolved(key, handleKey) {
+            const resolved = getResolvedProblems();
+            if (!resolved[handleKey]) {
+                resolved[handleKey] = {};
+            }
+
+            if (resolved[handleKey][key]) {
+                delete resolved[handleKey][key];
+            } else {
+                resolved[handleKey][key] = true;
+            }
+
+            saveResolvedProblems(resolved);
+
+            const handle = document.getElementById('handle').value;
+            const days = document.getElementById('days').value;
+            if (handle) {
+                fetchProblems();
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showError(message) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `<div class="error">${escapeHtml(message)}</div>`;
+            document.getElementById('statsContainer').innerHTML = '';
+            document.getElementById('problemsContainer').innerHTML = '';
+        }
+
+        function showLoading(message) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `<div class="loading">${escapeHtml(message)}</div>`;
+        }
+
+        function clearMessage() {
+            document.getElementById('messageContainer').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
